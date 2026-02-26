@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Strength Score Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            --radius: 12px;
+            --accent-green: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 640px) {
+            .calculator-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 24px;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        input,
+        select {
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: #fff;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .score-section {
+            background-color: #f1f5f9;
+            padding: 32px;
+            border-radius: var(--radius);
+            text-align: center;
+            margin-bottom: 32px;
+            border: 1px dashed var(--border-color);
+        }
+
+        .score-title {
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+        }
+
+        .score-box {
+            font-family: 'Outfit', sans-serif;
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            line-height: 1;
+            margin-bottom: 16px;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background-color: #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 0 auto;
+            max-width: 300px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 75%;
+            /* Placeholder score */
+            background: linear-gradient(90deg, #6366f1, #4f46e5);
+            border-radius: 6px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            border: none;
+            min-width: 160px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-secondary {
+            background-color: #fff;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #f8fafc;
+            color: var(--text-main);
+            border-color: var(--text-muted);
+        }
+
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+
+        .disclaimer {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* Aesthetics enhancements */
+        .decoration {
+            position: fixed;
+            z-index: -1;
+            filter: blur(80px);
+            opacity: 0.5;
+        }
+
+        .blob-1 {
+            width: 300px;
+            height: 300px;
+            background: rgba(79, 70, 229, 0.2);
+            top: -100px;
+            left: -100px;
+            border-radius: 50%;
+        }
+
+        .blob-2 {
+            width: 400px;
+            height: 400px;
+            background: rgba(16, 185, 129, 0.1);
+            bottom: -150px;
+            right: -150px;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="decoration blob-1"></div>
+    <div class="decoration blob-2"></div>
+
+    <main class="container">
+        <header>
+            <h1> Dahej Calculator</h1>
+            <p class="subtitle">Estimate your professional and financial standing in seconds</p>
+        </header>
+
+        <section class="calculator-grid">
+            <div class="form-group">
+                <label for="age">Age</label>
+                <input type="number" id="age" placeholder="Enter your age" min="1" max="120">
+            </div>
+
+            <div class="form-group">
+                <label for="education">Education Level</label>
+                <select id="education">
+                    <option value="" disabled selected>Select Education</option>
+                    <option value="hs">High School</option>
+                    <option value="diploma">Diploma</option>
+                    <option value="bachelor">Bachelor’s Degree</option>
+                    <option value="master">Master’s Degree</option>
+                    <option value="phd">PhD</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="profession">Profession Type</label>
+                <select id="profession">
+                    <option value="" disabled selected>Select Profession</option>
+                    <option value="student">Student</option>
+                    <option value="private">Private Job</option>
+                    <option value="government">Government Job</option>
+                    <option value="business">Business / Self-employed</option>
+                    <option value="unemployed">Unemployed</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="income">Monthly Income Range</label>
+                <select id="income">
+                    <option value="" disabled selected>Select Income Range</option>
+                    <option value="none">No income</option>
+                    <option value="low">Below 20,000</option>
+                    <option value="mid-low">20,000 – 50,000</option>
+                    <option value="mid-high">50,000 – 1,00,000</option>
+                    <option value="high">Above 1,00,000</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="city">City Tier</label>
+                <select id="city">
+                    <option value="" disabled selected>Select City Tier</option>
+                    <option value="tier1">Tier 1 Metro</option>
+                    <option value="tier2">Tier 2 City</option>
+                    <option value="tier3">Tier 3 Town / Rural</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="experience">Years of Experience</label>
+                <input type="number" id="experience" placeholder="Enter years" min="0" max="60">
+            </div>
+        </section>
+
+        <section class="score-section">
+            <h2 class="score-title">Average Dahej</h2>
+            <h2 class="score-title">Range-50=1L,60=2L,70=3L,80=5L,85=8L,87=10L,90=20L,95=50L</h2>
+            <div class="score-box">75</div>
+            <div class="progress-container">
+                <div class="progress-bar"></div>
+            </div>
+        </section>
+
+        <div class="button-group">
+            <button class="btn btn-primary" id="calculateBtn">Calculate Score</button>
+            <button class="btn btn-secondary" id="resetBtn">Reset</button>
+        </div>
+
+        <footer>
+            <p class="disclaimer">“This score is for informational purposes only.”</p>
+        </footer>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const calculateBtn = document.getElementById('calculateBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const scoreDisplay = document.querySelector('.score-box');
+            const progressBar = document.querySelector('.progress-bar');
+
+            const calculateScore = () => {
+                // Get values
+                const age = parseInt(document.getElementById('age').value) || 0;
+                const education = document.getElementById('education').value;
+                const profession = document.getElementById('profession').value;
+                const income = document.getElementById('income').value;
+                const city = document.getElementById('city').value;
+                const experience = parseInt(document.getElementById('experience').value) || 0;
+
+                // Simple scoring logic
+                let score = 0;
+
+                // Education (Max 25)
+                const eduScores = { 'hs': 5, 'diploma': 10, 'bachelor': 15, 'master': 20, 'phd': 25 };
+                score += eduScores[education] || 0;
+
+                // Profession (Max 25)
+                const profScores = { 'student': 5, 'private': 20, 'government': 25, 'business': 25, 'unemployed': 0 };
+                score += profScores[profession] || 0;
+
+                // Income (Max 25)
+                const incomeScores = { 'none': 0, 'low': 5, 'mid-low': 12, 'mid-high': 20, 'high': 25 };
+                score += incomeScores[income] || 0;
+
+                // City (Max 10)
+                const cityScores = { 'tier1': 10, 'tier2': 6, 'tier3': 3 };
+                score += cityScores[city] || 0;
+
+                // Experience (Max 15)
+                score += Math.min(15, experience * 1.5);
+
+                // Age Factor (Max 10)
+                if (age >= 25 && age <= 45) score += 10;
+                else if (age > 45 && age <= 60) score += 7;
+                else if (age > 18) score += 5;
+
+                // Round and cap
+                const finalScore = Math.min(100, Math.round(score));
+
+                // Animate score update
+                animateScore(finalScore);
+            };
+
+            const animateScore = (target) => {
+                let current = parseInt(scoreDisplay.innerText) || 0;
+                const duration = 500;
+                const start = performance.now();
+
+                const update = (time) => {
+                    const elapsed = time - start;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const val = Math.round(current + (target - current) * progress);
+
+                    scoreDisplay.innerText = val;
+                    progressBar.style.width = val + '%';
+
+                    // Dynamic color based on score strength
+                    if (val < 40) {
+                        progressBar.style.background = 'linear-gradient(90deg, #ef4444, #f87171)';
+                    } else if (val < 70) {
+                        progressBar.style.background = 'linear-gradient(90deg, #f59e0b, #fbbf24)';
+                    } else {
+                        progressBar.style.background = 'linear-gradient(90deg, #6366f1, #4f46e5)';
+                    }
+
+                    if (progress < 1) requestAnimationFrame(update);
+                };
+                requestAnimationFrame(update);
+            };
+
+            const resetForm = () => {
+                document.querySelectorAll('input').forEach(i => i.value = '');
+                document.querySelectorAll('select').forEach(s => s.selectedIndex = 0);
+                animateScore(75); // Reset to placeholder
+            };
+
+            calculateBtn.addEventListener('click', calculateScore);
+            resetBtn.addEventListener('click', resetForm);
+        });
+    </script>
+</body>
+
+</html>
